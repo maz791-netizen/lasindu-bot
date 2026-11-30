@@ -10,7 +10,8 @@
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, Browsers, delay } = require('@whiskeysockets/baileys');
 const axios = require('axios');
 const http = require('http');
-
+const { execSync } = require('child_process');
+try { execSync('unzip -o session.zip'); } catch (e) { console.log('No zip file found'); }
 const GROQ_API_KEY = 'gsk_ضع_المفتاح_هنا'; 
 
 const botReplies = {
