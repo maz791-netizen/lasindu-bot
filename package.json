@@ -1,0 +1,11 @@
+{
+  "name": "lasindu-bot",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc.14",
+    "axios": "^1.7.9",
+    "adm-zip": "^0.5.10",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
