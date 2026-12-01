@@ -33,7 +33,7 @@ async function startBot() {
         
         // طلب رمز الاقتران إذا لم يكن هناك جلسة
         if (!sock.authState.creds.registered && connection === 'connecting') {
-            const phoneNumber = "967784693919";
+            const phoneNumber = "967771271967";
             console.log('📱 جاري تجهيز طلب رمز الاقتران للرقم:', phoneNumber);
             await delay(5000);
             try {
