@@ -1,76 +1,89 @@
-/*
- LASINDU MINI — قائمة أوامر وردود تلقائية
- Programmer: Mazen Al-Zubair
- المبرمج: مازن الزبير
- جميع الحقوق محفوظة للمبرمج مازن الزبير
-*/
-const sections = [
-['📥','DOWNLOAD MENU',['تنزيل','تنزيل_فيديو','تنزيل_صورة','فحص_رابط','معلومات_رابط','جودة_الفيديو','حجم_الملف','حالة_التنزيل','مساعدة_التنزيل']],
-['🧠','AI COMMANDS',['ai','ذكاء','اسأل','اشرح','لخص','ترجم','صحح','اكتب','اقترح','حلل']],
-['👥','GROUP MANAGE',['ترحيب','قواعد','معلومات_المجموعة','المشرفون','الأعضاء','منع_الروابط','فلتر_الكلمات','مكافحة_الإزعاج','مساعدة_المجموعة']],
-['⚙️','ADMIN MENU',['حالة_البوت','تشغيل_الردود','إيقاف_الردود','إحصائيات','سجل_الأوامر','وضع_الصيانة','إضافة_مشرف','حذف_مشرف']],
-['🛠️','TOOLS & EDITS',['وقت','تاريخ','احسب','حاسبة','تحويل_وحدات','نسبة','عداد','مؤقت','عكس_النص','مولد_اسم']],
-['👑','OWNER AREA',['معلومات_المالك','حقوق_البوت','إصدار_البوت','وقت_التشغيل','قائمة_الحظر','حظر_مستخدم','إلغاء_حظر','مساعدة_المالك']],
-['📁','OTHER CMDS',['مساعدة','القائمة','الأقسام','حول','مميزات','نصيحة','حكمة','معلومة','هل_تعلم']],
-['🎵','SONG & MUSIC',['اقتراح_أغنية','موسيقى','اسم_أغنية','معلومات_أغنية','موسيقى_هادئة','حقوق_الموسيقى']],
-['🖼️','AI IMAGE MENU',['فكرة_صورة','وصف_صورة','برومبت_صورة','خلفية','تصميم_شعار','تصميم_غلاف','صورة_مصغرة']],
-['🎬','TV SERIES & MOVIES',['اقتراح_فيلم','اقتراح_مسلسل','معلومات_فيلم','ملخص_فيلم','كوميديا','وثائقي']],
-['💎','PREMIUM MENU',['قائمة_مختصرة','قائمة_مفصلة','شخصية_البوت','أسلوب_الرد','طلب_ميزة','دعم_فني']],
-['🛡️','PRIVACY & SAFETY',['خصوصية','أمان_الحساب','رابط_مشبوه','حماية_الهاتف','إعدادات_الخصوصية','سياسة_البوت']],
-['🧩','UTILITY MENU',['ترجمة','قاموس','معنى','طقس','عملة','تحويل_عملة','مصادر']],
-['✍️','TEXT TOOLS',['اقتباس','حالة_واتساب','كابشن','وصف','عنوان','رسالة','تهنئة','اعتذار','هاشتاقات']],
-['🎮','FUN & GAMES',['نكتة','لغز','تحدي','حقيقة','سؤال_عام','صح_خطأ','حظ','رقم','حجر_ورقة_مقص']],
-['🧮','MATH & DEV',['جمع','طرح','ضرب','قسمة','جذر','معادلة','مساحة','محيط','شرح_كود','مصطلح_برمجي']]
-];
+require('dotenv').config();
+const express = require('express');
+const makeWASocket = require('@whiskeysockets/baileys').default;
+const { useMultiFileAuthState, DisconnectReason, Browsers } = require('@whiskeysockets/baileys');
+const { mainMenu, autoReply, commandReply } = require('./commands');
+const fs = require('fs');
+const path = require('path');
 
-const autoGroups = [
- {keys:['مازن'], replies:['تفضل يا عزيزي، آمر تدلل، أخوك المبرمج مازن تحت خدمتك في أي وقت 🤍✨']},
- {keys:['وينك','وينك يا'], replies:['موجود يا غالي، لا ترفع بلاغ فقدان 😂','هنا، كنت أرتب أفكاري الرقمية 🤖','موجود… بس كنت في اجتماع مع زر التشغيل 🤣']},
- {keys:['كيفك','كيف حالك','اخبارك','أخبارك'], replies:['بخير دامك بخير، كيف أمورك؟ 🤍','تمام، وأنت كيف أخبارك؟','بأفضل حال، والقهوة ناقصة ☕😂']},
- {keys:['ياقلبي','يا قلبي','يا روحي','ياعمري','يا عمري','حبيبي','حبيبتي','يا غالي'], replies:['يا زين ذوقك، تفضل كيف أساعدك؟ 🤍','الله يسعدك، كلامك لطيف 🌷','يا هلا بك، نورت المحادثة ✨']},
- {keys:['الو','ألو','الووو'], replies:['ألووو، الصوت واضح ولا أرفع صوت المعالج؟ 😂','نعم معك LASINDU MINI، تفضل 😎']},
- {keys:['هلا وغلا','هلا','يا هلا'], replies:['هلا بك مليون، نورت المكان 🌟','يا مرحبا، حيّاك الله 🤍']},
- {keys:['مساء الخير','مسا الخير'], replies:['مساء النور والسرور 🌙','مساء الورد، عساك بخير ✨']},
- {keys:['صباح الخير','صباح الورد','صباحو'], replies:['صباح النور والسرور ☀️','صباح الورد والياسمين 🌷']},
- {keys:['مع السلامة','في امان الله','باي'], replies:['في أمان الله، نراك على خير 🤍','مع السلامة، يومك سعيد 😄']},
- {keys:['تصبح على خير','تصبحون على خير','ارقد','أرقد'], replies:['وأنت من أهل الخير، ليلة هادئة 🌙','نوم العوافي وراحة البال 😴']},
- {keys:['شكرا','شكرًا','مشكور'], replies:['العفو، بالخدمة دائمًا 🤍','ولا يهمك، هذا واجبنا 🌷']},
- {keys:['هههه','😂','🤣'], replies:['دوم الضحكة 😂','ضحكتك وصلت للسيرفر 🤣']},
- {keys:['طفشان','ملل','زهقان'], replies:['غيّر الجو واكتب .نكتة أو .لغز 😄','عندي لك تحدي، اكتب .تحدي 🎮']}
-];
+const app = express();
+app.get('/', (_req,res)=>res.status(200).send('LASINDU MINI is running.'));
+app.get('/health', (_req,res)=>res.json({ok:true,service:'LASINDU MINI'}));
+app.listen(process.env.PORT || 3000, ()=>console.log('🌐 LASINDU MINI web service is ready.'));
 
-const pick = a => a[Math.floor(Math.random()*a.length)];
-const normalize = s => String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').trim();
+const phone = String(process.env.WA_PHONE_NUMBER || '').replace(/\D/g,'');
+const sessionDir = process.env.SESSION_DIR || './session';
+let starting = false;
+let pairingRequested = false;
 
-function mainMenu() {
- const lines=['╭━━〔 👑 L A S I N D U - M I N I 〕━━╮','┃ 🤖 بوت واتساب متعدد الخدمات','┃ 👨‍💻 المبرمج: مازن الزبير','┣━━━━━━━━━━━━━━━━━━━━━━'];
- sections.forEach((s,i)=>lines.push(`┃ ${i+1}. ${s[0]} ${s[1]}`));
- lines.push('┣━━━━━━━━━━━━━━━━━━━━━━','┃ أرسل رقم القسم لعرض أوامره','┃ مثال: .نكتة | .ai سؤالك','┃ © جميع الحقوق محفوظة للمبرمج مازن الزبير','╰━━━━━━━━━━━━━━━━━━━━━━╯');
- return lines.join('\n');
+async function startBot() {
+ if(starting) return;
+ starting = true;
+ try {
+   fs.mkdirSync(sessionDir,{recursive:true});
+   const {state,saveCreds}=await useMultiFileAuthState(sessionDir);
+   const sock=makeWASocket({
+     auth:state,
+     printQRInTerminal:false,
+     browser:Browsers.ubuntu('LASINDU MINI'),
+     connectTimeoutMs:60000,
+     defaultQueryTimeoutMs:60000,
+     markOnlineOnConnect:false,
+     syncFullHistory:false
+   });
+   sock.ev.on('creds.update',()=>saveCreds().catch(err=>console.error('حفظ بيانات الجلسة فشل:',err.message)));
+   sock.ev.on('connection.update', async ({connection,lastDisconnect,qr})=>{
+     if(qr && !state.creds.registered && !pairingRequested) {
+       pairingRequested=true;
+       if(!/^[1-9]\d{6,14}$/.test(phone)) {
+         console.error('ضع WA_PHONE_NUMBER في إعدادات Railway بصيغة دولية، أرقام فقط.');
+       } else {
+         try {
+           const code=await sock.requestPairingCode(phone);
+           console.log('\\n🔐 رمز ربط واتساب (صالح لفترة قصيرة): '+code+'\\n');
+           console.log('في واتساب: الأجهزة المرتبطة ← ربط جهاز ← الربط برقم الهاتف.');
+         } catch(e) {
+           pairingRequested=false;
+           console.error('تعذر إنشاء رمز الربط:',e.message);
+         }
+       }
+     }
+     if(connection==='open') {
+       console.log('✅ تم الاتصال بواتساب بنجاح.');
+       starting=false;
+     }
+     if(connection==='close') {
+       const status=lastDisconnect?.error?.output?.statusCode;
+       console.error('انقطع اتصال واتساب. رمز الحالة:',status);
+       starting=false;
+       if(status!==DisconnectReason.loggedOut) {
+         setTimeout(()=>{pairingRequested=false;startBot().catch(console.error);},8000);
+       } else {
+         console.error('تم تسجيل الخروج. احذف جلسة الربط القديمة فقط إذا كنت تقصد إعادة الربط.');
+       }
+     }
+   });
+   sock.ev.on('messages.upsert',async ({messages,type})=>{
+     if(type!=='notify')return;
+     for(const msg of messages) {
+       if(!msg.message || msg.key.fromMe)continue;
+       const jid=msg.key.remoteJid;
+       if(!jid || jid==='status@broadcast')continue;
+       const m=msg.message;
+       const text=(m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || '').trim();
+       if(!text)continue;
+       let reply=commandReply(text);
+       if(!reply)reply=autoReply(text);
+       if(reply) {
+         try { await sock.sendMessage(jid,{text:reply},{quoted:msg}); }
+         catch(e){console.error('تعذر إرسال الرد:',e.message);}
+       }
+     }
+   });
+ } catch(e) {
+   starting=false;
+   console.error('فشل تشغيل البوت:',e.stack||e.message);
+   setTimeout(()=>startBot().catch(console.error),10000);
+ }
 }
-function sectionMenu(n) {
- const s=sections[n-1]; if(!s)return null;
- return [`╭━━〔 ${s[0]} ${s[1]} 〕━━╮`,...s[2].map((c,i)=>`┃ ${i+1}. .${c}`),'╰━━━━━━━━━━━━━━━━━━━━━━╯'].join('\n');
-}
-function autoReply(text) {
- const t=normalize(text); if(!t)return null;
- const g=autoGroups.find(x=>x.keys.some(k=>t===normalize(k)||t.startsWith(normalize(k)+' ')||t.includes(normalize(k))));
- return g?pick(g.replies):null;
-}
-function commandReply(text) {
- const t=String(text||'').trim();
- if(['.القائمة','.menu','.اوامر'].includes(normalize(t)))return mainMenu();
- const num=normalize(t).match(/^(?:\.قسم\s*)?(\d{1,2})$/);
- if(num)return sectionMenu(Number(num[1]))||'رقم القسم غير صحيح. أرسل .القائمة';
- const m=t.match(/^[.!]([^\s]+)(?:\s+([\s\S]+))?$/); if(!m)return null;
- const c=normalize(m[1]), arg=(m[2]||'').trim();
- if(c==='وقت'||c==='الوقت')return '🕒 '+new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
- if(c==='تاريخ')return '📅 '+new Date().toLocaleDateString('ar',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
- if(c==='نكتة')return pick(['مرة كمبيوتر راح للطبيب، قال له: عندك فيروس! 😂','واحد اشترى ساعة ذكية، صارت تقول له قم تحرك! 🤣']);
- if(c==='لغز')return pick(['ما الشيء الذي له أسنان ولا يعض؟ 🧩','ما الشيء الذي كلما أخذت منه كبر؟ 🧩']);
- if(c==='تحدي')return '🎯 اذكر خمس دول تبدأ بحرف الميم!';
- if(c==='ai'||c==='ذكاء')return arg?'خدمة الذكاء الاصطناعي تحتاج إضافة مفتاح API آمن وربط مزود الخدمة.':'اكتب سؤالك بعد الأمر، مثال: .ai ما عاصمة اليابان؟';
- if(c==='مساعدة')return 'أرسل .القائمة لعرض الأقسام، أو رقمًا من 1 إلى 16.';
- return null;
-}
-module.exports={mainMenu,sectionMenu,autoReply,commandReply};
+startBot().catch(console.error);
